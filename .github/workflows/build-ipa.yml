@@ -1,13 +1,14 @@
 name: Build IPA
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -17,7 +18,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project MCSync.xcodeproj -scheme MCSync -configuration Release \
-            -sdk iphoneos -derivedDataPath build \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/MCSync.app Payload/
